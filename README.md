@@ -1,11 +1,11 @@
-# Biot consolidation with finite volumes and neural operators
+# Hybrid PI-MIONet for 1D Biot consolidation
 
 Can a neural operator retain its accuracy on familiar spatial frequencies
 and handle a frequency excluded from training? This project compares
 physics-informed neural operators with finite-volume Gauss-Seidel solvers
 for displacement and pore pressure in the 1D Biot equations.
 
-## Hybrid PI-MIONet on Kaggle (E = 10⁸, K = 10⁻⁵)
+## Results for E = 10⁸ and K = 10⁻⁵
 
 The [hybrid](src/poroelasticity/neural/hybrid.py) matched the Gaussian
 network on all 128 in-band cases. On the 16 pure mode-11 cases, median
@@ -70,8 +70,9 @@ against a grid-converged numerical reference.
 Only the adapter was trained in this run. The frozen networks were trained
 in the two earlier physics-only runs. Each known mode took a turn as a
 fallback training example. No positive-time solution labels entered
-optimization or checkpoint selection. The Kaggle Tesla T4 run took **55.6 s**
-for 30,000 Adam updates and 1,000 L-BFGS iterations, excluding the cost of
+optimization or checkpoint selection. Trained on an NVIDIA Tesla T4 using
+Kaggle, the adapter took **55.6 s** for 30,000 Adam updates and 1,000
+L-BFGS iterations, excluding the cost of
 training the two parent models. The best physical validation score occurred
 at L-BFGS iteration 840.
 
