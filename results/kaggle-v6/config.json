@@ -1,0 +1,46 @@
+{
+  "length": 0.5,
+  "final_time": 1.0,
+  "elastic_modulus": 100000000.0,
+  "hydraulic_conductivity": 1e-05,
+  "seed": 2026,
+  "spatial_modes": [
+    1,
+    3,
+    5,
+    7,
+    9
+  ],
+  "families": [
+    "decay",
+    "mixture",
+    "polynomial",
+    "broad_decay",
+    "smooth_grf",
+    "medium_grf"
+  ],
+  "model": "multiscale",
+  "tensorflow": "2.21.0",
+  "device": "/job:localhost/replica:0/task:0/device:GPU:0",
+  "train_functions": 4096,
+  "validation_functions": 128,
+  "train_scales": 13650,
+  "parameters": 3269,
+  "steps": 100000,
+  "batch_size": 128,
+  "threshold": 1e-08,
+  "best_phase": "lbfgs",
+  "best_step": 1000,
+  "best_mse": 3.696736284496275e-07,
+  "lbfgs_iterations": 1000,
+  "termination": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+  "gain": [
+    -0.37133280388548023,
+    -0.4370607194104977,
+    -0.5098170118421299
+  ],
+  "temporal_frequencies": [
+    0.9042086329533372,
+    1.665312416801351
+  ]
+}

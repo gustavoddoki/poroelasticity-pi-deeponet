@@ -88,10 +88,14 @@ def solve_gauss_seidel(
 ) -> GaussSeidelResult:
     """Solve the manufactured one-dimensional Biot problem with Gauss-Seidel sweeps."""
 
+    if min(spatial_cells, time_steps, max_iterations_per_step) < 1:
+        raise ValueError("Cell, step and iteration counts must be positive")
+    if not np.isfinite(tolerance) or tolerance <= 0:
+        raise ValueError("Tolerance must be finite and positive")
     params = params or ManufacturedParameters()
     dx = config.length / spatial_cells
     dt = config.final_time / time_steps
-    x = np.arange(-dx / 2.0, config.length + dx, dx)
+    x = (np.arange(spatial_cells + 2) - 0.5) * dx
     t = np.linspace(0.0, config.final_time, time_steps + 1)
     c1, c2, c3, c4 = _coefficients(config, dx, dt)
 
@@ -116,6 +120,9 @@ def solve_gauss_seidel(
                 break
         else:
             converged = False
+            # Return the last accepted state and its actual time grid.
+            u, p = u_prev, p_prev
+            t = t[:step]
             break
 
         u_prev = u.copy()

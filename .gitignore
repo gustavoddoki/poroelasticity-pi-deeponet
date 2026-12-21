@@ -23,3 +23,9 @@ model_best/
 *.log
 *.out
 *.synctex.gz
+!/results/kaggle-v2/best.weights.h5
+!/results/kaggle-v3/best.weights.h5
+!/results/kaggle-v4/best.weights.h5
+!/results/kaggle-v5/best.weights.h5
+!/results/kaggle-v6/best.weights.h5
+!/results/kaggle-v7/best.weights.h5

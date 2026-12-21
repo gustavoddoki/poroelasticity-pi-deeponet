@@ -1,0 +1,14 @@
+{
+  "seed": 2026,
+  "steps": 100000,
+  "lbfgs_limit": 1000,
+  "input_rank": 10,
+  "dtype": "float64",
+  "tensorflow": "2.21.0",
+  "parameters": 19784,
+  "device": "/job:localhost/replica:0/task:0/device:GPU:0",
+  "functions": 4096,
+  "points": 1024,
+  "lbfgs_iterations": 16,
+  "termination": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH"
+}

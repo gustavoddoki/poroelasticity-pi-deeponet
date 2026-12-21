@@ -1,0 +1,74 @@
+{
+  "seed": 420001,
+  "cases": 256,
+  "default_v1_u_mape_pct": 4.063189801678013,
+  "default_v1_p_mape_pct": 10.515052478136546,
+  "default_modal_u_mape_pct": 0.0006003002066061984,
+  "default_modal_p_mape_pct": 0.0015601346201184283,
+  "default_constrained_u_mape_pct": 4.834790268695323e-05,
+  "default_constrained_p_mape_pct": 0.0010016560312118227,
+  "v1_u_final_mape_pct": {
+    "mean": 12.08338501908402,
+    "median": 8.381740276581095,
+    "p95": 32.87191776472322
+  },
+  "v1_u_space_time_relative_l2_pct": {
+    "mean": 2.600966292702549,
+    "median": 1.8162233938270598,
+    "p95": 6.373906647798287
+  },
+  "v1_p_final_mape_pct": {
+    "mean": 19.181824139229924,
+    "median": 13.92293983092731,
+    "p95": 54.422069165534225
+  },
+  "v1_p_space_time_relative_l2_pct": {
+    "mean": 4.911768204345439,
+    "median": 3.635604740819696,
+    "p95": 12.99907845544499
+  },
+  "modal_u_final_mape_pct": {
+    "mean": 0.0005221028891607633,
+    "median": 0.00040321405890331977,
+    "p95": 0.001237084369611654
+  },
+  "modal_u_space_time_relative_l2_pct": {
+    "mean": 0.0002175702259107886,
+    "median": 0.00020446388731240869,
+    "p95": 0.0004872660975694819
+  },
+  "modal_p_final_mape_pct": {
+    "mean": 0.0028529928275405495,
+    "median": 0.0012159992733343796,
+    "p95": 0.01213607639683268
+  },
+  "modal_p_space_time_relative_l2_pct": {
+    "mean": 0.0011819615586361187,
+    "median": 0.0005110085266013184,
+    "p95": 0.004292704748130495
+  },
+  "constrained_u_final_mape_pct": {
+    "mean": 0.0008177793006288257,
+    "median": 0.00040294095568073926,
+    "p95": 0.0030491625987761678
+  },
+  "constrained_u_space_time_relative_l2_pct": {
+    "mean": 0.0002930526974407102,
+    "median": 9.967219097336964e-05,
+    "p95": 0.0011139451713323364
+  },
+  "constrained_p_final_mape_pct": {
+    "mean": 0.015030470417054066,
+    "median": 0.00471351454974199,
+    "p95": 0.06276874765536408
+  },
+  "constrained_p_space_time_relative_l2_pct": {
+    "mean": 0.0011935647380908378,
+    "median": 0.00048815720318586475,
+    "p95": 0.004583229089187776
+  },
+  "cases_improved_u": 256,
+  "constrained_improved_vs_v1_u": 256,
+  "cases_improved_p": 256,
+  "constrained_improved_vs_v1_p": 256
+}

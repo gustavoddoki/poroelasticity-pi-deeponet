@@ -11,7 +11,7 @@ def main():
     parser.add_argument("--tolerance", type=float, default=1e-5)
     args = parser.parse_args()
 
-    config = BiotConfig(length=0.5, final_time=1.0, elastic_modulus=1.0, hydraulic_conductivity=1.0)
+    config = BiotConfig()
     params = ManufacturedParameters()
     result = solve_gauss_seidel(
         config,
@@ -20,10 +20,11 @@ def main():
         time_steps=args.time_steps,
         tolerance=args.tolerance,
     )
-    expected_u, expected_p = analytical_solution(config, result.x, config.final_time, params)
-
     print(f"converged: {result.converged}")
     print(f"iterations: {result.iterations}")
+    if not result.converged:
+        raise SystemExit(f"Solver stopped after t={result.t[-1]:g}. Final errors unavailable.")
+    expected_u, expected_p = analytical_solution(config, result.x, config.final_time, params)
     print(f"MAPE displacement: {mean_absolute_percentage_error(expected_u, result.displacement):.4f}%")
     print(f"MAPE pressure: {mean_absolute_percentage_error(expected_p, result.pressure):.4f}%")
 

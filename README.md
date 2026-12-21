@@ -1,153 +1,119 @@
-# PI-MIONet for One-Dimensional Biot Consolidation
+# Biot consolidation with finite volumes and neural operators
 
-This repository contains a corrected and reproducible research implementation
-for solving the one-dimensional Biot consolidation model with a
-physics-informed multi-input operator network (PI-MIONet), historically
-described in the thesis as a PI-DeepONet. A finite-volume Gauss-Seidel solver is
-included as the classical baseline.
+Can a neural operator retain its accuracy on familiar spatial frequencies
+and handle a frequency excluded from training? This project compares
+physics-informed neural operators with finite-volume Gauss-Seidel solvers
+for displacement and pore pressure in the 1D Biot equations.
 
-Biot consolidation describes the coupled interaction between deformation and
-fluid pressure in porous media. The model studied here is a stiff coupled PDE
-system with displacement `u(x, t)` and pressure `p(x, t)`. The neural solver
-also predicts Darcy flux `q(x,t)` as an auxiliary physical variable.
+## Hybrid PI-MIONet on Kaggle (E = 10⁸, K = 10⁻⁵)
 
-## Why This Project Exists
+The [hybrid](src/poroelasticity/neural/hybrid.py) matched the Gaussian
+network on all 128 in-band cases. On the 16 pure mode-11 cases, median
+pressure error fell from **1.139% with the multiscale network to 0.0553%**
+with the hybrid. Training and validation used only modes 1, 3, 5, 7 and 9.
 
-Classical numerical methods can solve the model accurately, but repeated
-simulations become expensive when the mesh is refined or when source terms and
-initial conditions vary. Physics-informed operator networks use a costly
-training phase to enable fast inference for new inputs.
+![Pressure errors for the Gaussian, multiscale, integrated Gauss-Seidel, routing-only and hybrid models](results/figures/hybrid_comparison.png)
 
-The project combines:
+*Current hybrid experiment (v7). Dots show medians and lines span the
+16 cases in each group on a log scale. Errors are relative L2 percentages
+at t = 1 on 32 physical cells. The underlying data are in
+[the paired evaluation](results/kaggle-v7/paired.json).*
 
-- a finite-volume Gauss-Seidel solver with implicit Euler time stepping;
-- a mixed PI-MIONet with branches for `U`, `P`, `u0`, and `p0` and heads for
-  `u`, `p`, and normalized Darcy flux;
-- manufactured analytical solutions for physics and accuracy validation;
-- deterministic sampling, validation, checkpoints, and resumed neural runs;
-- the original manuscript and selected result figures.
+| Method | Pressure, modes 1 + 11 | Pressure, mode 11 | Displacement, modes 1 + 11 | Displacement, mode 11 |
+| --- | ---: | ---: | ---: | ---: |
+| Gaussian PI-MIONet | 94.423% | 948.980% | 72.178% | 1,036.927% |
+| Multiscale PI-MIONet | 0.1283% | 1.1386% | 0.0597% | 0.6492% |
+| Integrated Gauss-Seidel | 0.2977% | 2.4655% | 0.2285% | 2.4655% |
+| Routing only | 0.0453% | 1.1386% | 0.0339% | 0.6492% |
+| **Hybrid with learned correction** | **0.0170%** | **0.0553%** | **0.0041%** | **0.0515%** |
 
-## Repository Layout
+### Biot equations
 
-```text
-|-- experiments/
-|   |-- run_gauss_seidel.py
-|   `-- train_pi_deeponet.py
-|-- paper/
-|   |-- manuscript.tex
-|   `-- figures/
-|-- results/
-|   `-- figures/
-|-- src/poroelasticity/
-|   |-- analytical.py
-|   |-- numerical/
-|   `-- neural/
-|-- tests/
-|-- REPRODUCIBILITY.md
-|-- TRAINING.md
-`-- pyproject.toml
-```
-
-## Mathematical Model
-
-The one-dimensional model is defined by
+Let $u$ denote displacement, $p$ pore pressure and $q$ Darcy flux.
+The inputs are the body force $U$, the fluid source $P$ and the prescribed
+initial profiles $u_0$ and $p_0$.
 
 ```math
--E\frac{\partial^2u}{\partial x^2} + \frac{\partial p}{\partial x} = U(x,t)
+-Eu_{xx}+p_x=U,\qquad u_{xt}+q_x=P,\qquad q=-Kp_x.
 ```
+
+With $u_x(0,t)=p(0,t)=0$, the hybrid uses the equivalent mass equation
 
 ```math
-\frac{\partial}{\partial t}\left(\frac{\partial u}{\partial x}\right)
-- K\frac{\partial^2p}{\partial x^2} = P(x,t)
+\frac{p_t}{E}+q_x=H,\qquad
+H=P+\frac{1}{E}\int_0^x U_t(s,t)\,ds.
 ```
 
-where `E` is the elastic modulus, `K` is the hydraulic conductivity, `U` is the
-body-force density source term, and `P` is the fluid injection/extraction source
-term.
+The benchmark assumes smooth forcing so that $H$ can be computed from
+the prescribed inputs. [Derivation and scaling](TRAINING.md#integrated-mechanics)
 
-For neural training, the pressure equation is written in the mathematically
-equivalent mixed form
+### What the hybrid adds
 
-```math
-q=-K\frac{\partial p}{\partial x},\qquad
-\frac{\partial}{\partial t}\left(\frac{\partial u}{\partial x}\right)
-+\frac{\partial q}{\partial x}=P(x,t).
-```
+The sensors separate the input into Fourier bands. The frozen Gaussian
+network receives the components within the training spectrum. The frozen
+multiscale network handles the remaining bands. A new 4,320-parameter
+adapter uses its equation residuals to correct the predictions before the
+fields are added. Disabling this correction gives the routing-only row.
+The correction reduced pressure error in 29 of the 32 cases involving
+mode 11. In three mixed cases, routing alone was more accurate.
 
-This lowers the highest pressure derivative from second to first order. The
-Darcy identity is normalized by a characteristic flux, improving pressure
-gradients without adding labels or changing the governing equations.
+Across the 160 paired cases the hybrid achieved lower errors in both fields
+than integrated Gauss-Seidel on the tested 32-cell, 64-step grid. These
+are manufactured problems with smooth, known forcing. The grid of Fourier
+features can represent mode 11 at inference, and the earlier test results
+were known during design. These comparisons measure transfer within that
+basis. They do not establish performance on arbitrary frequencies or
+against a grid-converged numerical reference.
 
-## Result Status
+### Training and runtime
 
-The thesis reported approximately 30 ms of neural inference after training and
-compared the neural model with highly refined Gauss-Seidel runs. Those numbers
-are historical results, not fresh reproductions: the original checkpoints,
-complete logs, seeds, and sampled parameter sets were not preserved.
+Only the adapter was trained in this run. The frozen networks were trained
+in the two earlier physics-only runs. Each known mode took a turn as a
+fallback training example. No positive-time solution labels entered
+optimization or checkpoint selection. The Kaggle Tesla T4 run took **55.6 s**
+for 30,000 Adam updates and 1,000 L-BFGS iterations, excluding the cost of
+training the two parent models. The best physical validation score occurred
+at L-BFGS iteration 840.
 
-See [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) for corrected numerical results
-and [`TRAINING.md`](TRAINING.md) for the neural experiment protocol and its
-scientific limitations.
+| Median time per case | Gaussian | Multiscale | Hybrid | Integrated GS |
+| --- | ---: | ---: | ---: | ---: |
+| Default stiff case | 2.96 ms | 3.07 ms | 3.99 ms | 303.25 ms |
+| Mixed modes 1 + 11 | 2.63 ms | 3.14 ms | 5.63 ms | 301.15 ms |
 
-## Selected Figures
+Neural timings come from separate T4 sessions. The compiled CPU solver
+advances 64 steps while inference queries the final time. The default
+timing uses 30 predictions or three solves. Mixed timings use one warm
+call for each of 16 draws. The pure mode-11 comparison ran locally.
 
-PI-MIONet training flow:
+[Hybrid training protocol](TRAINING.md#hybrid-pi-mionet) ·
+[All paired errors](results/kaggle-v7/paired.json) ·
+[Kaggle timings](results/kaggle-v7/realistic.json) ·
+[Adapter weights and history](results/kaggle-v7/)
 
-![PI-MIONet flowchart](results/figures/pi_deeponet_flowchart.png)
-
-Multi-input operator architecture for the Biot model:
-
-![MIONet architecture](results/figures/deeponet_biot_architecture.png)
-
-Historical comparison with the analytical solution:
-
-![Historical realistic-case comparison](results/figures/real_results_comparison.png)
-
-## Quick Start
-
-Create an environment and install the project:
+To replay all 160 cases using the three saved checkpoints and regenerate
+the figure, use Python 3.12 in an activated virtual environment
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev,neural]"
+python -m pip install -e ".[dev,neural,plot]"
+python experiments/compare_multiscale.py results/kaggle-v5 results/kaggle-v6 results/kaggle-v7
+python experiments/plot_hybrid.py
+python -m pytest -q
 ```
 
-On Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e ".[dev,neural]"
-```
-
-Run the tests and numerical baseline:
+To train the hybrid on Kaggle, first run the Gaussian and multiscale jobs
+in the training guide under the same account. The builder attaches their outputs as private
+kernel inputs.
 
 ```bash
-pytest
-python experiments/run_gauss_seidel.py --spatial-cells 32 --time-steps 64
+python experiments/build_kaggle.py YOUR_USERNAME --hybrid
+kaggle kernels push -p runs/kaggle-upload
 ```
 
-Run a short neural smoke test:
+## Research and implementation
 
-```bash
-python experiments/train_pi_deeponet.py \
-  --epochs 10 \
-  --num-functions 4 \
-  --points-per-function 4 \
-  --output-dir runs/smoke
-```
+- [Hybrid architecture](src/poroelasticity/neural/hybrid.py)
+- [Training script](experiments/train_hybrid.py)
+- [Evaluation and Gauss-Seidel comparison](experiments/benchmark_realistic.py)
+- [Training protocols and earlier benchmarks](TRAINING.md#earlier-benchmark-results)
 
-The original thesis used 100,000 epochs. Long runs should only start after the
-smoke test has produced finite losses, checkpoints, and validation metrics.
-
-## Origin
-
-This repository consolidates two earlier projects:
-
-- `Poroelasticity-NumericalMethods`
-- `Poroelasticity-DeepLearning`
-
-The consolidated version presents the model, numerical baseline, neural
-operator, evaluation assets, tests, and manuscript as one research-engineering
-project.
+This project builds on the study [PI-DeepONets for Solving the One-Dimensional Biot’s Consolidation Model](paper/manuscript.tex).

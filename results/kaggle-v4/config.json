@@ -1,0 +1,29 @@
+{
+  "seed": 2026,
+  "steps": 100000,
+  "lbfgs_limit": 1000,
+  "input_rank": 32,
+  "dtype": "float64",
+  "tensorflow": "2.21.0",
+  "parameters": 30080,
+  "device": "/job:localhost/replica:0/task:0/device:GPU:0",
+  "functions": 4096,
+  "points": 1024,
+  "length": 0.5,
+  "final_time": 1.0,
+  "elastic_modulus": 100000000.0,
+  "hydraulic_conductivity": 1e-05,
+  "train_families": [
+    "decay",
+    "mixture",
+    "polynomial"
+  ],
+  "held_out": [
+    "oscillatory",
+    "higher_mode"
+  ],
+  "formulation": "integrated_mechanics",
+  "pressure_scale": 1.0,
+  "lbfgs_iterations": 1000,
+  "termination": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT"
+}
