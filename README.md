@@ -118,3 +118,10 @@ kaggle kernels push -p runs/kaggle-upload
 - [Training protocols and earlier benchmarks](TRAINING.md#earlier-benchmark-results)
 
 This project builds on the study [PI-DeepONets for Solving the One-Dimensional Biot’s Consolidation Model](paper/manuscript.tex).
+
+### Original research repositories
+
+- [Poroelasticity-DeepLearning](https://github.com/gustavoddoki/Poroelasticity-DeepLearning) contains the original neural operator implementation used for the undergraduate thesis.
+- [Poroelasticity-NumericalMethods](https://github.com/gustavoddoki/Poroelasticity-NumericalMethods) contains the original Gauss-Seidel implementation developed during undergraduate research.
+
+The benchmarks above use the configurations documented in this repository.
